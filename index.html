@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1" />
+  <title>Cantinho do Pastel — Painel</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700;800&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#ffb84d;
+      --muted:#9fb0c8;
+      --glass: rgba(255,255,255,0.04);
+      --card-bg: rgba(255,255,255,0.03);
+      --gap:14px;
+      --radius:14px;
+      --elev: 0 6px 18px rgba(2,6,23,0.55);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      font-family:'Poppins','Inter',system-ui,Segoe UI,Roboto,Helvetica,Arial;
+      background: linear-gradient(180deg,#041225 0%, #071027 55%, #071426 100%);
+      color:#e6eef8;
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:var(--gap);
+      min-height:100vh;
+    }
+
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    /* Brand: animated gradient text effect */
+    .brand {
+      font-weight:800;
+      font-size:20px;
+      background: linear-gradient(90deg, #ff9f1c, #ffb84d, #ffd76a, #ff9f1c);
+      background-size: 200% 200%;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      display:inline-block;
+      animation: gradientShift 4s linear infinite;
+      letter-spacing:0.2px;
+    }
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    header > div:first-child p{
+      margin:4px 0 0 0;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+
+    .count-pill{
+      background:rgba(255,255,255,0.03);
+      padding:8px 12px;
+      border-radius:999px;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    button.btn{
+      background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.04);
+      padding:10px 14px;
+      border-radius:12px;
+      color:inherit;
+      font-weight:700;
+      cursor:pointer;
+      transition:transform .12s ease,box-shadow .12s ease,opacity .12s;
+      box-shadow: none;
+      font-size:14px;
+    }
+    button.btn:hover{ transform:translateY(-2px); box-shadow:var(--elev); }
+    button.btn:active{ transform:translateY(0); }
+
+    button.ghost{
+      background:transparent;
+      color:var(--muted);
+      border:1px solid rgba(255,255,255,0.02);
+    }
+
+    main{flex:1;overflow:auto}
+    .grid{
+      display:grid;
+      gap:var(--gap);
+      grid-template-columns:repeat(2,1fr);
+      align-items:start;
+    }
+
+    .empty{
+      min-height:44vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:var(--muted);
+      border-radius:var(--radius);
+      background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.02);
+      padding:22px;
+    }
+
+    .table-card{
+      padding:16px;
+      border-radius:var(--radius);
+      position:relative;
+      background:var(--card-bg);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      border:1px solid rgba(255,255,255,0.03);
+      transition:transform .12s ease,box-shadow .12s ease;
+      cursor:pointer;
+      min-height:64px;
+    }
+    .table-card:hover{ transform: translateY(-4px); box-shadow: var(--elev); }
+    .table-card div:first-child{ display:flex; flex-direction:column; gap:4px; }
+    .table-card .badge{
+      background:rgba(255,255,255,0.02);
+      padding:8px 10px;
+      border-radius:10px;
+      color:var(--muted);
+      font-weight:600;
+      font-size:13px;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .table-card .title{
+      font-weight:900;
+      color:var(--accent);
+      font-size:15px;
+    }
+
+    .table-age{
+      background: rgba(255,191,77,0.08);
+      color:var(--accent);
+      font-weight:700;
+      padding:6px 8px;
+      border-radius:8px;
+      font-size:13px;
+      margin-left:8px;
+      border:1px solid rgba(255,191,77,0.12);
+      min-width:54px;
+      text-align:center;
+    }
+
+    .card-remove{
+      position:absolute;
+      top:8px;
+      right:8px;
+      background:transparent;
+      border:1px solid rgba(255,255,255,0.04);
+      color:var(--muted);
+      padding:6px 8px;
+      border-radius:10px;
+      z-index:2;
+      cursor:pointer;
+    }
+
+    .sheet{
+      position:fixed;
+      left:18px;
+      right:18px;
+      bottom:20px;
+      top:18vh;
+      background:linear-gradient(180deg,#071126,#071426);
+      border-radius:18px;
+      padding:16px;
+      transform:translateY(120%);
+      opacity:0;
+      transition:transform .22s,opacity .18s;
+      display:flex;
+      flex-direction:column;
+      z-index:50;
+      border:1px solid rgba(255,255,255,0.04);
+      box-shadow: 0 30px 80px rgba(2,6,23,0.6);
+      max-width:1000px;
+      margin:0 auto;
+    }
+    .sheet.open{ transform:translateY(0); opacity:1; }
+
+    .sheet header{ display:flex; justify-content:space-between; align-items:center; gap:10px; }
+    #sheetTitle{ font-weight:800; font-size:18px; color:var(--accent); }
+    #sheetSub{ color:var(--muted); font-size:13px; }
+
+    .orders{
+      flex:1;
+      overflow:auto;
+      margin-top:12px;
+      padding-bottom:8px;
+      max-height:48vh;
+    }
+
+    .order-item{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      padding:12px;
+      background:rgba(255,255,255,0.02);
+      border-radius:12px;
+      margin-bottom:10px;
+      align-items:center;
+      border:1px solid rgba(255,255,255,0.02);
+    }
+    .order-item .left{ display:flex; flex-direction:column; gap:4px; }
+    .order-item .order-meta{ color:var(--muted); font-size:13px; }
+    .order-age{ color:var(--accent); font-weight:700; margin-left:6px; font-size:13px; }
+
+    .add-row{ display:flex; gap:8px; margin-top:10px; align-items:center; }
+    select,input[type=number]{ flex:1; padding:10px; border-radius:10px; background:transparent; border:1px solid rgba(255,255,255,0.03); color:inherit; font-size:14px; }
+    input[type=number]{ max-width:92px; }
+
+    .sheet-bottom{ margin-top:10px; }
+
+    /* small button variant */
+    .btn.small{ padding:6px 10px; font-size:13px; border-radius:10px; }
+
+    /* garantia de pointer events, caso algum overlay estivesse bloqueando */
+    button, select, input {pointer-events:auto}
+
+    /* footer */
+    .site-footer{
+      color:var(--muted);
+      font-size:12px;
+      text-align:center;
+      padding:6px 8px;
+      border-radius:8px;
+      opacity:0.95;
+      margin-top:8px;
+    }
+
+    /* responsive tweaks */
+    @media (max-width: 900px){
+      .sheet{ left:12px; right:12px; top:24vh; padding:14px; max-width:none; }
+      .orders{ max-height:46vh; }
+    }
+
+    @media (max-width: 600px){
+      header{ flex-direction:column; align-items:stretch; gap:8px; }
+      header > div:first-child h1{ font-size:18px; }
+      .controls{ justify-content:flex-end; }
+      .grid{ grid-template-columns:repeat(1,1fr); }
+      .sheet{
+        left:12px;
+        right:12px;
+        top:auto;
+        bottom:12px;
+        border-radius:12px;
+        padding:12px;
+        max-height:84vh;
+      }
+      .orders{ max-height:56vh; }
+      .add-row{ flex-direction:column; gap:8px; }
+      select,input[type=number], .btn{ font-size:15px; padding:12px; }
+      button.btn{ border-radius:12px; }
+      .card-remove{ top:6px; right:6px; padding:6px 8px; }
+      .table-card{ min-height:72px; padding:14px; }
+      .table-age{ margin-left:6px; padding:6px 6px; min-width:48px; font-size:12px; }
+    }
+
+    /* subtle focus states for accessibility */
+    button:focus, select:focus, input:focus { outline: 2px solid rgba(255,191,77,0.16); outline-offset:2px; }
+
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1><span class="brand">Cantinho do Pastel</span></h1>
+      <p style="margin:0;color:var(--muted);font-size:13px">Abra console para ver logs</p>
+    </div>
+    <div class="controls">
+      <div id="count" class="count-pill">0 mesas</div>
+      <button type="button" class="btn" id="addTableBtn">➕ Adicionar mesa</button>
+      <button type="button" class="btn ghost" id="resetBtn">Limpar</button>
+    </div>
+  </header>
+
+  <main>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" style="display:none">
+      <div>
+        <h2 style="margin:0 0 8px 0">Nenhuma mesa ainda</h2>
+        <p style="margin:0 0 12px 0">Toque em "Adicionar mesa" para começar.</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="sheet" class="sheet" aria-hidden="true">
+    <header style="display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div id="sheetTitle" style="font-weight:800"></div>
+        <div id="sheetSub" style="color:var(--muted)"></div>
+      </div>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="btn" id="closeSheet">Fechar</button>
+      </div>
+    </header>
+
+    <div class="orders" id="orders"></div>
+
+    <div class="add-row">
+      <button type="button" id="openAddItem" class="btn" style="width:100%">Adicionar pedido</button>
+    </div>
+
+    <div id="addItemForm" style="display:none;margin-top:10px">
+      <div class="add-row">
+        <select id="itemSelect"></select>
+        <select id="sizeSelect"></select>
+        <input id="itemQty" type="number" min="1" value="1" style="width:72px" />
+        <button type="button" id="addItemBtn" class="btn">OK</button>
+      </div>
+    </div>
+
+    <div class="sheet-bottom">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700">Total: <span id="totalValue">R$ 0,00</span></div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn" id="clearOrders">Limpar pedidos</button>
+          <button type="button" class="btn" id="orderReady">Pedido pronto</button>
+          <button type="button" class="btn ghost" id="removeTable">Remover mesa</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">Produzido para Cantinho do Pastel - sem fins lucrativos, apenas para o aprendizado</footer>
+
+  <script>
+  (function(){
+    console.log('[diag] script carregado');
+
+    // cardápio simplificado (mesma estrutura do anterior)
+    var products = {
+      "pastel de carne": { label: "Pastel de carne", kind: "pastel" },
+      "pastel de carne com requeijao": { label: "Pastel de carne com requeijão", kind: "pastel" },
+      "pastel de carne com catupiry": { label: "Pastel de carne com catupiry", kind: "pastel" },
+      "pastel de frango": { label: "Pastel de frango", kind: "pastel" },
+      "pastel de frango com requeijao": { label: "Pastel de frango com requeijão", kind: "pastel" },
+      "pastel de frango com catupiry": { label: "Pastel de frango com catupiry", kind: "pastel" },
+      "pastel de carne seca": { label: "Pastel de carne seca", kind: "pastel" },
+      "pastel de carne seca com requeijao": { label: "Pastel de carne seca com requeijão", kind: "pastel" },
+      "pastel de carne seca com catupiry": { label: "Pastel de carne seca com catupiry", kind: "pastel" },
+      "coca cola": { label: "Coca-Cola", kind: "bebida" },
+      "guarana antarctica": { label: "Guaraná Antarctica", kind: "bebida" },
+      "citrus": { label: "Citrus (2L)", kind: "bebida" },
+      "suco morango": { label: "Suco de Morango (300ml)", kind: "suco" },
+      "suco maracuja": { label: "Suco de Maracujá (300ml)", kind: "suco" },
+      "suco laranja": { label: "Suco de Laranja (300ml)", kind: "suco" },
+      "suco limao": { label: "Suco de Limão (300ml)", kind: "suco" },
+      "choop": { label: "Choop (300ml)", kind: "alcool" },
+      "cerveja 600ml": { label: "Cerveja (600ml)", kind: "alcool" }
+    };
+
+    var sizeOptions = {
+      "pastel":[ {value:"kids",label:"Kids — R$10",price:10},{value:"tradicional",label:"Tradicional — R$15",price:15},{value:"medio",label:"Médio — R$20",price:20},{value:"grande",label:"Grande — R$25",price:25} ],
+      "coca cola":[{value:"600ml",label:"600ml — R$5",price:5},{value:"2l",label:"2L — R$15",price:15}],
+      "guarana antarctica":[{value:"600ml",label:"600ml — R$4",price:4},{value:"2l",label:"2L — R$12",price:12}],
+      "citrus":[{value:"2l",label:"2L — R$10",price:10}],
+      "suco":[{value:"300ml",label:"Copo 300ml — R$5",price:5}],
+      "alcool":[{value:"choop300",label:"Choop 300ml — R$8",price:8},{value:"cerveja600",label:"Cerveja 600ml — R$5",price:5}]
+    };
+
+    var tables = [];
+    var activeTableId = null;
+
+    var grid = document.getElementById('grid');
+    var empty = document.getElementById('empty');
+    var countEl = document.getElementById('count');
+    var addTableBtn = document.getElementById('addTableBtn');
+    var resetBtn = document.getElementById('resetBtn');
+
+    var sheet = document.getElementById('sheet');
+    var sheetTitle = document.getElementById('sheetTitle');
+    var sheetSub = document.getElementById('sheetSub');
+    var closeSheet = document.getElementById('closeSheet');
+    var ordersEl = document.getElementById('orders');
+
+    var openAddItem = document.getElementById('openAddItem');
+    var addItemForm = document.getElementById('addItemForm');
+    var itemSelect = document.getElementById('itemSelect');
+    var sizeSelect = document.getElementById('sizeSelect');
+    var itemQty = document.getElementById('itemQty');
+    var addItemBtn = document.getElementById('addItemBtn');
+
+    var clearOrdersBtn = document.getElementById('clearOrders');
+    var removeTableBtn = document.getElementById('removeTable');
+    var orderReadyBtn = document.getElementById('orderReady');
+    var totalValueEl = document.getElementById('totalValue');
+
+    // interval handle for updating ages (orders + tables)
+    var ageInterval = null;
+
+    function formatMoney(v){ return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+
+    function formatElapsed(ms){
+      if(!ms || ms < 0) ms = 0;
+      var total = Math.floor(ms / 1000);
+      var s = total % 60;
+      var m = Math.floor(total / 60) % 60;
+      var h = Math.floor(total / 3600);
+      if(h>0){
+        return h + 'h ' + String(m).padStart(2,'0') + 'm';
+      }
+      if(m>0){
+        return m + 'm ' + String(s).padStart(2,'0') + 's';
+      }
+      return s + 's';
+    }
+
+    // populators
+    function populateItemSelect(){
+      itemSelect.innerHTML = '';
+      var opt = document.createElement('option'); opt.value=''; opt.textContent='— Selecionar item —'; itemSelect.appendChild(opt);
+      Object.keys(products).sort().forEach(function(k){
+        var p=products[k];
+        var o=document.createElement('option'); o.value=k; o.textContent=p.label; o.dataset.kind=p.kind; itemSelect.appendChild(o);
+      });
+      console.log('[diag] itemSelect populado com', itemSelect.options.length-1, 'itens');
+    }
+    function populateSizeSelectFor(key){
+      sizeSelect.innerHTML=''; sizeSelect.disabled=true;
+      if(!key) return;
+      var p = products[key];
+      if(!p) return;
+      var opts=[];
+      if(p.kind==='pastel') opts=sizeOptions['pastel'];
+      else if(p.kind==='bebida'){
+        if(key==='coca cola') opts=sizeOptions['coca cola'];
+        else if(key==='guarana antarctica') opts=sizeOptions['guarana antarctica'];
+        else if(key==='citrus') opts=sizeOptions['citrus'];
+      } else if(p.kind==='suco') opts=sizeOptions['suco'];
+      else if(p.kind==='alcool'){
+        if(key==='choop') opts=[{value:"choop300",label:"300ml — R$8",price:8}];
+        else if(key==='cerveja 600ml') opts=[{value:"cerveja600",label:"600ml — R$5",price:5}];
+      }
+      opts.forEach(function(s){ var o=document.createElement('option'); o.value=s.value; o.textContent=s.label; o.dataset.price=s.price; sizeSelect.appendChild(o); });
+      sizeSelect.disabled = sizeSelect.options.length===0;
+      console.log('[diag] sizeSelect atualizado para', key, '->', sizeSelect.options.length, 'opções');
+    }
+
+    function updateCols(){ var n=tables.length; var cols=2; if(n<=1) cols=1; else if(n<=4) cols=2; else cols=3; grid.style.gridTemplateColumns='repeat('+cols+',1fr)'; }
+
+    function updateAges(){
+      var now = Date.now();
+      // atualizar timers dos pedidos (se existirem)
+      var ageEls = document.querySelectorAll('.order-age');
+      ageEls.forEach(function(el){
+        var created = parseInt(el.dataset.created,10) || 0;
+        var elapsed = now - created;
+        el.textContent = formatElapsed(elapsed);
+      });
+      // atualizar timers nas mesas (mostrar tempo desde o pedido mais antigo dessa mesa)
+      var tableAgeEls = document.querySelectorAll('.table-age');
+      tableAgeEls.forEach(function(el){
+        var created = parseInt(el.dataset.created,10) || 0;
+        if(!created || created <= 0){
+          el.textContent = '—';
+        } else {
+          var elapsed = now - created;
+          el.textContent = formatElapsed(elapsed);
+        }
+      });
+    }
+
+    function startAgeUpdater(){
+      if(ageInterval) return;
+      ageInterval = setInterval(updateAges, 1000);
+      updateAges();
+    }
+
+    function stopAgeUpdater(){
+      if(ageInterval){ clearInterval(ageInterval); ageInterval = null; }
+    }
+
+    function render(){
+      updateCols();
+      grid.innerHTML=''; countEl.textContent = tables.length + (tables.length===1 ? ' mesa' : ' mesas');
+      if(tables.length===0){ empty.style.display='flex'; grid.style.display='none'; } else { empty.style.display='none'; grid.style.display='grid'; }
+      tables.forEach(function(t){
+        var card=document.createElement('div'); card.className='table-card'; card.dataset.id=String(t.id);
+        // calcular timestamp do pedido mais antigo da mesa (se houver)
+        var oldest = 0;
+        if(t.orders && t.orders.length){
+          oldest = t.orders.reduce(function(acc,o){ if(!o.createdAt) return acc; return acc===0 ? o.createdAt : Math.min(acc, o.createdAt); }, 0) || 0;
+        }
+        // construo o conteúdo do card incluindo o badge de pedidos e o timer da mesa
+        var titleHtml = '<div><div class="title" style="font-weight:900;color:var(--accent)">'+t.name+'</div></div>';
+        var rightHtml = '<div style="display:flex;align-items:center;gap:8px"><div class="badge">Pedidos: '+t.orders.length+'</div>';
+        rightHtml += '<div class="table-age" data-created="'+(oldest || '')+'">'+(oldest ? formatElapsed(Date.now()-oldest) : '—')+'</div></div>';
+        card.innerHTML = titleHtml + rightHtml;
+        var rem=document.createElement('button'); rem.type='button'; rem.className='card-remove'; rem.innerText='✖'; rem.dataset.id=String(t.id);
+        card.appendChild(rem); grid.appendChild(card);
+      });
+      console.log('[diag] render:', tables.length, 'mesas');
+      if(activeTableId){
+        var still = tables.find(function(x){ return String(x.id) === String(activeTableId); });
+        if(!still) close(); else openTable(activeTableId);
+      }
+      // start updater if any order exists
+      var hasOrders = tables.some(function(tt){ return (tt.orders||[]).length>0; });
+      if(hasOrders) startAgeUpdater(); else stopAgeUpdater();
+    }
+
+    function addTable(){ var next=1; if(tables.length){ var nums=tables.map(function(x){ return parseInt((x.name||'').replace(/[^0-9]/g,''),10)||0 }); next=Math.max.apply(null,nums)+1 } var id=String(Date.now()+Math.floor(Math.random()*999)); tables.push({id:id,name:'Mesa '+next,orders:[]}); console.log('[diag] mesa adicionada',id); render(); openTable(id); }
+
+    function removeTableById(id){
+      console.log('[diag] solicitada remoção mesa', id);
+      var idStr=String(id);
+      if(!tables.find(function(t){return String(t.id)===idStr})) { console.log('[diag] mesa não encontrada', idStr); return; }
+      if(!confirm('Remover esta mesa?')) return;
+      tables = tables.filter(function(t){ return String(t.id)!==idStr; });
+      if(String(activeTableId)===idStr) close();
+      render();
+    }
+
+    function openTable(id){
+      console.log('[diag] abrir mesa', id);
+      activeTableId = String(id);
+      var t = tables.find(function(x){ return String(x.id) === String(id); });
+      if(!t){ console.log('[diag] mesa não encontrada ao abrir', id); return; }
+      sheetTitle.textContent = t.name;
+      sheetSub.textContent = t.orders.length + (t.orders.length===1 ? ' pedido' : ' pedidos');
+      renderOrders(t);
+      sheet.classList.add('open'); sheet.setAttribute('aria-hidden','false');
+    }
+
+    function close(){ console.log('[diag] fechar ficha'); activeTableId=null; sheet.classList.remove('open'); sheet.setAttribute('aria-hidden','true'); addItemForm.style.display='none'; }
+
+    function renderOrders(table){
+      ordersEl.innerHTML='';
+      if(!table || !table.orders || table.orders.length===0){ ordersEl.innerHTML='<p style="color:var(--muted)">Nenhum pedido — adicione um abaixo.</p>'; totalValueEl.textContent=formatMoney(0); return; }
+
+      // Mostrar preferência para pedidos mais antigos (ordenar por createdAt asc)
+      var ordersToShow = (table.orders||[]).slice().sort(function(a,b){
+        var A = a.createdAt || 0, B = b.createdAt || 0;
+        return A - B;
+      });
+
+      ordersToShow.forEach(function(o){
+        var node=document.createElement('div'); node.className='order-item';
+        var subtotal=(o.qty||1)*(o.price||0);
+        var ageText = '';
+        var created = o.createdAt || Date.now();
+        ageText = formatElapsed(Date.now() - created);
+        // left content shows name and meta; append age badge
+        node.innerHTML = '<div class="left"><div style="font-weight:700">' + o.name + (o.sizeLabel ? ' • ' + o.sizeLabel : '') + '</div><div class="order-meta">Qtd: ' + o.qty + ' • ' + formatMoney(o.price) + ' cada • Sub: ' + formatMoney(subtotal) + '</div></div>';
+        var rightWrap = document.createElement('div');
+        var ageEl = document.createElement('div');
+        ageEl.className = 'order-age';
+        ageEl.dataset.created = String(created);
+        ageEl.textContent = ageText;
+        rightWrap.appendChild(ageEl);
+        var btnWrap=document.createElement('div'); var remBtn=document.createElement('button'); remBtn.type='button'; remBtn.className='btn small order-remove'; remBtn.innerText='Remover'; remBtn.dataset.id=String(o.id); btnWrap.appendChild(remBtn);
+        rightWrap.appendChild(btnWrap);
+        node.appendChild(rightWrap);
+        ordersEl.appendChild(node);
+      });
+      sheetSub.textContent = table.orders.length + (table.orders.length===1 ? ' pedido' : ' pedidos');
+      var total = table.orders.reduce(function(s,it){ return s + ((it.qty||1)*(it.price||0)); },0);
+      totalValueEl.textContent = formatMoney(total);
+
+      // ensure updater runs so ages refresh
+      startAgeUpdater();
+    }
+
+    // delegação grid
+    grid.addEventListener('click', function(e){
+      var remBtn = e.target.closest('.card-remove');
+      if(remBtn){ console.log('[diag] click card-remove', remBtn.dataset.id); e.stopPropagation(); removeTableById(remBtn.dataset.id); return; }
+      var card = e.target.closest('.table-card');
+      if(card){ console.log('[diag] click card', card.dataset.id); openTable(card.dataset.id); }
+    });
+
+    // delegação orders
+    ordersEl.addEventListener('click', function(e){
+      var btn = e.target.closest('.order-remove');
+      if(!btn) return;
+      console.log('[diag] click order-remove', btn.dataset.id);
+      e.stopPropagation();
+      if(!activeTableId) { console.log('[diag] sem mesa ativa'); return; }
+      var tbl = tables.find(function(t){ return String(t.id) === String(activeTableId); });
+      if(!tbl) return;
+      if(!confirm('Remover este item?')) return;
+      tbl.orders = tbl.orders.filter(function(x){ return String(x.id) !== String(btn.dataset.id); });
+      render(); openTable(tbl.id);
+    });
+
+    // evita fechar ao clicar dentro da sheet
+    sheet.addEventListener('click', function(e){ e.stopPropagation(); });
+
+    // preencher selects
+    populateItemSelect();
+    populateSizeSelectFor('');
+
+    itemSelect.addEventListener('change', function(){ console.log('[diag] itemSelect change', itemSelect.value); populateSizeSelectFor(itemSelect.value); });
+
+    openAddItem.addEventListener('click', function(ev){
+      console.log('[diag] click openAddItem'); ev.stopPropagation();
+      var isHidden = window.getComputedStyle(addItemForm).display === 'none';
+      addItemForm.style.display = isHidden ? 'block' : 'none';
+      console.log('[diag] addItemForm agora:', addItemForm.style.display || window.getComputedStyle(addItemForm).display);
+    });
+
+    addItemBtn.addEventListener('click', function(ev){
+      console.log('[diag] click addItemBtn'); ev.stopPropagation();
+      var key=itemSelect.value; if(!key){ alert('Selecione um item'); console.log('[diag] add pedido falhou: item não selecionado'); return; }
+      var qty=parseInt(itemQty.value,10)||1; if(qty<=0){ alert('Qtd inválida'); return; }
+      if(!sizeSelect.options.length){ alert('Tamanho inválido'); return; }
+      var sel=sizeSelect.options[sizeSelect.selectedIndex]; var price=parseFloat(sel.dataset.price)||0; var sizeLabel=sel.textContent||sel.value;
+      if(!activeTableId){ alert('Nenhuma mesa ativa'); console.log('[diag] add pedido falhou: sem mesa ativa'); return; }
+      var table = tables.find(function(t){ return String(t.id) === String(activeTableId); });
+      if(!table){ alert('Nenhuma mesa ativa'); return; }
+      var order={ id:String(Date.now()+Math.floor(Math.random()*999)), name:products[key].label, size:sel.value, sizeLabel:sizeLabel, price:price, qty:qty, createdAt: Date.now() };
+      table.orders.push(order);
+      console.log('[diag] pedido adicionado', order, 'na mesa', table.id);
+      addItemForm.style.display='none'; itemSelect.selectedIndex=0; populateSizeSelectFor(''); itemQty.value=1;
+      render(); openTable(table.id);
+    });
+
+    clearOrdersBtn.addEventListener('click', function(ev){ console.log('[diag] click clearOrders'); ev.stopPropagation(); if(!activeTableId) { console.log('[diag] clearOrders sem mesa ativa'); return; } var t=tables.find(function(x){ return String(x.id)===String(activeTableId); }); if(!t) return; if(confirm('Remover todos os pedidos desta mesa?')){ t.orders=[]; render(); openTable(t.id); } });
+
+    orderReadyBtn.addEventListener('click', function(ev){ console.log('[diag] click orderReady'); ev.stopPropagation(); if(!activeTableId){ console.log('[diag] orderReady sem mesa ativa'); return; } var t=tables.find(function(x){ return String(x.id)===String(activeTableId); }); if(!t) return; if(t.orders.length===0){ alert('Não há pedidos'); return; } if(confirm('Marcar todos os pedidos como entregues?')){ t.orders=[]; render(); openTable(t.id); } });
+
+    removeTableBtn.addEventListener('click', function(ev){ console.log('[diag] click removeTableBtn'); ev.stopPropagation(); if(!activeTableId){ console.log('[diag] removeTable sem mesa ativa'); return; } var idStr=String(activeTableId); var table=tables.find(function(t){ return String(t.id)===idStr; }); if(!table) return; if(confirm('Remover ' + table.name + '?')){ tables = tables.filter(function(t){ return String(t.id) !== idStr; }); render(); close(); } });
+
+    addTableBtn.addEventListener('click', function(ev){ console.log('[diag] click addTableBtn'); ev.stopPropagation(); addTable(); });
+    resetBtn.addEventListener('click', function(ev){ console.log('[diag] click resetBtn'); ev.stopPropagation(); if(confirm('Resetar todas as mesas?')){ tables=[]; render(); close(); } });
+    closeSheet.addEventListener('click', function(ev){ console.log('[diag] click closeSheet'); ev.stopPropagation(); close(); });
+
+    document.addEventListener('click', function(e){
+      if(sheet.classList.contains('open')){
+        var inside = sheet.contains(e.target);
+        var isCard = !!e.target.closest('.table-card');
+        if(!inside && !isCard){
+          console.log('[diag] clique fora da sheet -> fechar');
+          close();
+        }
+      }
+    });
+
+    // stop updater on page unload to be tidy
+    window.addEventListener('beforeunload', function(){ stopAgeUpdater(); });
+
+    render();
+    window._tables = tables;
+    console.log('[diag] pronto — adicionei o efeito degradê no título e o rodapé. Cole aqui os logs do Console (linhas iniciadas por [diag])');
+
+  })();
+  </script>
+</body>
+</html>
